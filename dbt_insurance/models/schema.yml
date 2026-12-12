@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: stg_claims
+    description: >
+      Cleaned claims: renamed to snake case, typed casts, PII (customer
+      name/address/DOB) never selected. Grain: one row per claim.
+    columns:
+      - name: claim_id
+        description: TRANSACTION_ID from the source CSV. Primary key.
+        data_tests: [unique, not_null]
+      - name: policy_number
+        description: Policy owning the claim. Joins to stg_events.policy_number.
+        data_tests: [not_null]
+      - name: agent_id
+        description: Agent who sold/handles the policy.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_agents')
+                field: agent_id
+              config: {severity: warn, store_failures: true}
+      - name: claim_amount
+        description: Claimed amount in currency units, must be >= 0.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0}
+              config: {store_failures: true}
+      - name: loss_date
+        description: Date the loss/incident happened.
+      - name: policy_eff_date
+        description: Policy effective (start) date.
+      - name: report_date
+        description: Date the claim was reported to the insurer.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments: {expression: "loss_date >= policy_eff_date"}
+          config: {severity: warn, store_failures: true}
+
+  - name: stg_agents
+    description: Agents with names/addresses hashed (PII masking point).
+    columns:
+      - name: agent_id
+        description: Agent identifier (AGENT_ID in the CSV). Primary key.
+        data_tests: [unique, not_null]
+
+  - name: stg_vendors
+    description: Vendors with names/addresses hashed (PII masking point).
+    columns:
+      - name: vendor_id
+        description: Vendor identifier (VENDOR_ID in the CSV). Primary key.
+        data_tests: [unique, not_null]
+
+  - name: stg_events
+    description: >
+      Deduplicated streaming events (one row per event_id), trimmed and
+      cast. Bad records are still present here - they are quarantined one
+      layer later in int_events_checked.
+    columns:
+      - name: event_id
+        description: UUID of the event. Primary key.
+        data_tests: [unique, not_null]
+      - name: event_type
+        description: claim_reported | premium_paid | policy_change.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["claim_reported", "premium_paid", "policy_change"]
+              config: {severity: warn, store_failures: true}
+      - name: amount
+        description: Event amount in currency units.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0}
+              config: {severity: warn, store_failures: true}
+      - name: policy_number
+        description: Policy the event refers to. May be null/unknown in bad rows.
+      - name: event_ts
+        description: When the event happened (UTC).
+
+  - name: int_events_checked
+    description: >
+      Events with a reject_reason attached. Null reason = valid. Reasons:
+      missing_policy, unknown_policy, negative_amount, bad_event_type.
+    columns:
+      - name: reject_reason
+        description: >
+          null = valid; missing_policy | unknown_policy | negative_amount |
+          bad_event_type = quarantined before gold.
+
+  - name: int_claims_enriched
+    description: >
+      Claims joined to agent and vendor names (masked) with reporting lag
+      calculated.
+    columns:
+      - name: days_to_report
+        description: Days between loss date and report date, must be >= 0.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0}
+              config: {severity: warn, store_failures: true}
+
+  - name: fct_policy_events
+    description: >
+      Validated policy events only (reject_reason is null). Grain: one row
+      per event. Gold table.
+    columns:
+      - name: event_id
+        description: UUID of the event. Primary key.
+        data_tests: [unique, not_null]
+      - name: policy_number
+        description: Known policy number (unknown ones are quarantined).
+        data_tests: [not_null]
+      - name: event_type
+        description: Must be one of the three known types here.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["claim_reported", "premium_paid", "policy_change"]
+      - name: amount
+        description: Must be >= 0 here.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0}
+
+  - name: fct_claims
+    description: >
+      One row per claim with agent/vendor names and reporting lag. Gold
+      table, ready for analysis.
+    columns:
+      - name: claim_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+
+  - name: dim_agent
+    description: Agent dimension, deduplicated, PII masked. Gold table.
+    columns:
+      - name: agent_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+
+  - name: dim_vendor
+    description: Vendor dimension, deduplicated, PII masked. Gold table.
+    columns:
+      - name: vendor_id
+        description: Primary key.
+        data_tests: [unique, not_null]

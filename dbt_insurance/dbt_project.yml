@@ -1,0 +1,27 @@
+name: dbt_insurance
+version: "1.0.0"
+config-version: 2
+profile: dbt_insurance
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+# Medallion mapping:
+#   staging + intermediate -> silver
+#   marts                  -> gold
+models:
+  dbt_insurance:
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: table
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold

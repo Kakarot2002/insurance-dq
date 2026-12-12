@@ -1,0 +1,11 @@
+# Local dev environment for the whole project.
+# (The Streamlit agent has its own smaller list in agent/requirements.txt,
+# used when deploying to Streamlit Community Cloud.)
+dbt-databricks>=1.10,<2.0
+databricks-sdk>=0.38
+databricks-sql-connector>=3.1
+pandas>=2.1
+python-dotenv>=1.0
+streamlit>=1.37
+pydantic>=2.7
+google-genai>=1.0

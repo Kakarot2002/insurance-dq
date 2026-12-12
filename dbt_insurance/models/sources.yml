@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw zone. Batch tables are loaded by Informatica CDI-Free (or the
+      copy_into_batch.sql fallback); policy_events is fed by the Python
+      event generator via Auto Loader.
+    schema: bronze
+    tables:
+      - name: claims
+        description: >
+          One row per insurance claim transaction, loaded from
+          insurance_data.csv. Contains customer PII columns that are
+          dropped/hashed in staging.
+      - name: agents
+        description: >
+          Insurance agents (employees), loaded from employee_data.csv.
+          Contains agent home address and bank account columns that are
+          never selected in staging.
+      - name: vendors
+        description: >
+          Service vendors handling claims, loaded from vendor_data.csv.
+          Contains vendor address and bank columns that are never selected
+          in staging.
+      - name: policy_events
+        description: >
+          Real-time policy events (claim_reported, premium_paid,
+          policy_change) produced by the streaming generator. Roughly 5%
+          are intentionally invalid for data quality demos.
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}

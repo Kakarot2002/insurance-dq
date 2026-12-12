@@ -1,0 +1,17 @@
+# COPY this file to C:\Users\<you>\.dbt\profiles.yml and fill in your
+# values. It lives OUTSIDE the repo on purpose - it holds your token.
+#
+# host and http_path: SQL Warehouses > your warehouse > Connection details
+# token:             Settings > Developer > Access tokens
+dbt_insurance:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: workspace
+      schema: silver
+      # host WITHOUT https://, e.g. dbc-xxxxxx-xxxx.cloud.databricks.com
+      host: dbc-xxxxxxxx-xxxx.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/xxxxxxxxxxxxxxxx
+      token: dapixxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      threads: 1
