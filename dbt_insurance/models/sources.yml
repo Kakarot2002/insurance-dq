@@ -28,7 +28,8 @@ sources:
           Real-time policy events (claim_reported, premium_paid,
           policy_change) produced by the streaming generator. Roughly 5%
           are intentionally invalid for data quality demos.
-        loaded_at_field: _ingested_at
-        freshness:
-          warn_after: {count: 24, period: hour}
-          error_after: {count: 48, period: hour}
+        config:
+          loaded_at_field: _ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
