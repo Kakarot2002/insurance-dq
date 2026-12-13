@@ -1,0 +1,112 @@
+2026-12-13 21:34:22,305 ERROR Gemini call failed
+Traceback (most recent call last):
+  File "C:\projects\insurance-dq\agent\app.py", line 241, in <module>
+    v = ask("\n".join(f"{r}: {t}" for r, t in chat), meta)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\agent\app.py", line 94, in ask
+    reply = client.models.generate_content(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\models.py", line 6213, in generate_content
+    response = self._generate_content_with_continuation(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\models.py", line 6054, in _generate_content_with_continuation
+    response = self._generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\models.py", line 4582, in _generate_content
+    response = self._api_client.request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\_api_client.py", line 2387, in request
+    response = self._request(http_request, http_options, stream=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\_api_client.py", line 2163, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prabh\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\_api_client.py", line 2140, in _request_once
+    errors.APIError.raise_for_response(response)
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\errors.py", line 187, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+  File "C:\projects\insurance-dq\.venv\Lib\site-packages\google\genai\errors.py", line 218, in raise_error
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-12-13 21:34:31,177 INFO Request: give the list of all the tables in silver schema | verdict: data_query | model: stg_claims
+2026-12-13 21:35:19,593 INFO Request: give top 3 rows of  stg_agents | verdict: data_query | model: stg_agents
+2026-12-13 21:36:21,137 INFO Request: please create dq rule for agent which has hire date in the year of 1993. that row should be excluded from the table | verdict: dbt_builtin | model: stg_agents
+2026-12-13 21:36:42,110 INFO Deploy clicked: dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2
+2026-12-13 21:36:42,166 INFO Wrote C:\projects\insurance-dq\dbt_insurance\tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql
+2026-12-13 21:36:42,169 INFO Running C:\projects\insurance-dq\.venv\Scripts\dbt.exe test --select dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 in C:\projects\insurance-dq\dbt_insurance
+2026-12-13 21:36:44,517 INFO 16:06:44  Running with dbt=1.12.7
+2026-12-13 21:36:46,747 INFO 16:06:46  Registered adapter: databricks=1.13.1
+2026-12-13 21:36:47,342 INFO 16:06:47  Unable to do partial parsing because profile has changed
+2026-12-13 21:36:49,873 INFO 16:06:49  Found 10 models, 27 data tests, 4 sources, 1229 macros
+2026-12-13 21:36:49,874 INFO 16:06:49
+2026-12-13 21:36:49,874 INFO 16:06:49  Concurrency: 1 threads (target='dev')
+2026-12-13 21:36:49,878 INFO 16:06:49
+2026-12-13 21:37:04,394 INFO 16:07:04  1 of 1 START test dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2  [RUN]
+2026-12-13 21:37:18,577 INFO 16:07:18  1 of 1 WARN 41 dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 ... [WARN 41 in 14.18s]
+2026-12-13 21:37:18,581 INFO 16:07:18
+2026-12-13 21:37:18,581 INFO 16:07:18  Finished running 1 test in 0 hours 0 minutes and 28.71 seconds (28.71s).
+2026-12-13 21:37:18,747 INFO 16:07:18
+2026-12-13 21:37:18,748 INFO 16:07:18  Completed with 1 warning:
+2026-12-13 21:37:18,749 INFO 16:07:18
+2026-12-13 21:37:18,749 INFO 16:07:18  [WARNING]: in test dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 (tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql)
+2026-12-13 21:37:18,751 INFO 16:07:18  [WARNING]: Got 41 results, configured to warn if != 0
+2026-12-13 21:37:18,753 INFO 16:07:18
+2026-12-13 21:37:18,755 INFO 16:07:18    compiled code at target\compiled\dbt_insurance\tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql
+2026-12-13 21:37:18,757 INFO 16:07:18
+2026-12-13 21:37:18,760 INFO 16:07:18    See test failures:
+2026-12-13 21:37:18,762 INFO   -----------------------------------------------------------------------------------------------------------
+2026-12-13 21:37:18,764 INFO   select * from `workspace`.`dbt_test__audit`.`dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2`
+2026-12-13 21:37:18,767 INFO   -----------------------------------------------------------------------------------------------------------
+2026-12-13 21:37:18,770 INFO 16:07:18
+2026-12-13 21:37:18,774 INFO 16:07:18  Done. PASS=0 WARN=1 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+2026-12-13 21:37:21,092 INFO dbt exit code 0
+2026-12-13 21:37:21,093 INFO Deploy result: Deployed. 41 rows break the rule.
+2026-12-13 21:37:44,114 INFO Deploy clicked: dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2
+2026-12-13 21:37:44,168 INFO Wrote C:\projects\insurance-dq\dbt_insurance\tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql
+2026-12-13 21:37:44,172 INFO Running C:\projects\insurance-dq\.venv\Scripts\dbt.exe test --select dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 in C:\projects\insurance-dq\dbt_insurance
+2026-12-13 21:37:45,998 INFO 16:07:45  Running with dbt=1.12.7
+2026-12-13 21:37:47,885 INFO 16:07:47  Registered adapter: databricks=1.13.1
+2026-12-13 21:37:49,167 INFO 16:07:49  Found 10 models, 27 data tests, 4 sources, 1229 macros
+2026-12-13 21:37:49,170 INFO 16:07:49
+2026-12-13 21:37:49,172 INFO 16:07:49  Concurrency: 1 threads (target='dev')
+2026-12-13 21:37:49,172 INFO 16:07:49
+2026-12-13 21:38:03,234 INFO 16:08:03  1 of 1 START test dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2  [RUN]
+2026-12-13 21:38:09,577 INFO 16:08:09  1 of 1 WARN 41 dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 ... [WARN 41 in 6.34s]
+2026-12-13 21:38:09,580 INFO 16:08:09
+2026-12-13 21:38:09,581 INFO 16:08:09  Finished running 1 test in 0 hours 0 minutes and 20.41 seconds (20.41s).
+2026-12-13 21:38:09,670 INFO 16:08:09
+2026-12-13 21:38:09,672 INFO 16:08:09  Completed with 1 warning:
+2026-12-13 21:38:09,673 INFO 16:08:09
+2026-12-13 21:38:09,673 INFO 16:08:09  [WARNING]: in test dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2 (tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql)
+2026-12-13 21:38:09,673 INFO 16:08:09  [WARNING]: Got 41 results, configured to warn if != 0
+2026-12-13 21:38:09,673 INFO 16:08:09
+2026-12-13 21:38:09,673 INFO 16:08:09    compiled code at target\compiled\dbt_insurance\tests\dq_rules\dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2.sql
+2026-12-13 21:38:09,673 INFO 16:08:09
+2026-12-13 21:38:09,673 INFO 16:08:09    See test failures:
+2026-12-13 21:38:09,673 INFO   -----------------------------------------------------------------------------------------------------------
+2026-12-13 21:38:09,673 INFO   select * from `workspace`.`dbt_test__audit`.`dq_stg_agents_please_create_dq_rule_for_agent_which_ha_e366c2`
+2026-12-13 21:38:09,673 INFO   -----------------------------------------------------------------------------------------------------------
+2026-12-13 21:38:09,680 INFO 16:08:09
+2026-12-13 21:38:09,681 INFO 16:08:09  Done. PASS=0 WARN=1 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+2026-12-13 21:38:11,492 INFO dbt exit code 0
+2026-12-13 21:38:11,493 INFO Deploy result: Deployed. 41 rows break the rule.
